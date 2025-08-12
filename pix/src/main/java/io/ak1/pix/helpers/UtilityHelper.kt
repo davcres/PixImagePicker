@@ -47,20 +47,6 @@ fun View.invisible() {
     visibility = View.INVISIBLE
 }
 
-val Int.counterText: String
-    get() {
-        var min = 0
-        var sec = "" + this
-        if (this > 59) {
-            min = this / 60
-            sec = "" + (this - 60 * min)
-        }
-        if (sec.length == 1) {
-            sec = "0$sec"
-        }
-        return "$min:$sec"
-    }
-
 fun Context.scanPhoto(file: File, callback: ((Uri) -> Unit)? = null){
     MediaScannerConnection.scanFile(
         this,
@@ -77,24 +63,8 @@ fun Context.scanPhoto(file: File, callback: ((Uri) -> Unit)? = null){
 fun FragmentActivity.setUpMargins(binding: PixBindings) {
     val height =
         if (this@setUpMargins.navigationBarHeight < 50) 0 else this@setUpMargins.navigationBarHeight
-    binding.gridLayout.mainContent.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-        updateMargins(
-            0,
-            this@setUpMargins.statusBarHeight,
-            0,
-            height
-        )
-    }
     binding.controlsLayout.controlsLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
         updateMargins(0, 0, 0, height)
-    }
-    binding.gridLayout.sendButton.apply {
-        updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            updateMargins(
-                0, 0, this@apply.context.toPx(16f).toInt(),
-                this@apply.context.toPx(160f).toInt() + height
-            )
-        }
     }
 }
 

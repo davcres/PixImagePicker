@@ -49,22 +49,6 @@
 
         <ListPreference
             app:defaultValue="0"
-            app:entries="@array/mode_entries"
-            app:entryValues="@array/mode_values"
-            app:key="mode"
-            app:title="@string/mode_title"
-            app:useSimpleSummaryProvider="true" />
-
-        <EditTextPreference
-            android:dependency="mode"
-            app:defaultValue="10"
-            app:key="videoDuration"
-            app:summary="@string/video_duration_summary"
-            app:title="@string/video_duration_title"
-            app:useSimpleSummaryProvider="true" />
-
-        <ListPreference
-            app:defaultValue="0"
             app:entries="@array/flash_entries"
             app:entryValues="@array/flash_values"
             app:key="flash"

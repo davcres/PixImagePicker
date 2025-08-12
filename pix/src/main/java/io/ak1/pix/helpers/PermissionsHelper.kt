@@ -7,7 +7,6 @@ import android.os.Build
 import androidx.activity.result.ActivityResultLauncher
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import io.ak1.pix.models.Mode
 import io.ak1.pix.models.Options
 
 /**
@@ -15,44 +14,15 @@ import io.ak1.pix.models.Options
  * https://ak1.io
  */
 
-private val REQUIRED_PERMISSIONS_IMAGES =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+private val REQUIRED_PERMISSIONS_CAMERA =
+    if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
         arrayOf(
             Manifest.permission.CAMERA,
-            Manifest.permission.READ_MEDIA_IMAGES
-        )
-    } else if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-        arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.READ_EXTERNAL_STORAGE
         )
     } else {
         arrayOf(
             Manifest.permission.CAMERA,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        )
-    }
-private val REQUIRED_PERMISSIONS_VIDEO =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.READ_MEDIA_IMAGES,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.READ_MEDIA_VIDEO
-        )
-    } else if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-        arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        )
-    } else {
-        arrayOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.READ_EXTERNAL_STORAGE
         )
     }
 
@@ -62,15 +32,15 @@ fun ActivityResultLauncher<Array<String>>.permissionsFilter(
     options: Options,
     callback: () -> Unit
 ) {
-    if (fragmentActivity.allPermissionsGranted(options.mode)) {
+    if (fragmentActivity.allPermissionsGranted()) {
         callback()
     } else {
-        this.launch(if (options.mode == Mode.Picture) REQUIRED_PERMISSIONS_IMAGES else REQUIRED_PERMISSIONS_VIDEO)
+        this.launch(REQUIRED_PERMISSIONS_CAMERA)
     }
 }
 
-private fun Activity.allPermissionsGranted(mode: Mode) =
-    (if (mode == Mode.Picture) REQUIRED_PERMISSIONS_IMAGES else REQUIRED_PERMISSIONS_VIDEO).all {
+private fun Activity.allPermissionsGranted() =
+    REQUIRED_PERMISSIONS_CAMERA.all {
         val check = ContextCompat.checkSelfPermission(
             this, it
         ) == PackageManager.PERMISSION_GRANTED

@@ -3,7 +3,6 @@ package io.ak1.pix.models
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import io.ak1.pix.helpers.LocalResourceManager
 import io.ak1.pix.interfaces.PixLifecycle
 
 /**
@@ -29,23 +28,6 @@ internal class PixViewModel : ViewModel(), PixLifecycle {
     val imageList: LiveData<ModelList> = allImagesList
 
     private lateinit var options: Options
-    suspend fun retrieveImages(localResourceManager: LocalResourceManager) {
-        val sizeInitial = 100
-        selectionList.value?.clear()
-        allImagesList.postValue(
-            localResourceManager.retrieveMedia(
-                limit = sizeInitial,
-                mode = options.mode
-            )
-        )
-        val modelList = localResourceManager.retrieveMedia(
-            start = sizeInitial + 1,
-            mode = options.mode
-        )
-        if (modelList.list.isNotEmpty()) {
-            allImagesList.postValue(modelList)
-        }
-    }
 
 
     override fun onImageSelected(element: Img?, position: Int, callback: (Boolean) -> Boolean) {

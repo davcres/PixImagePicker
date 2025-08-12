@@ -108,11 +108,6 @@ class InstantImageAdapter(context: Context) :
                 .load(image.contentUrl)
                 .apply(options)
                 .into(initialImageBinding.preview)
-            if (image.mediaType == 1) {
-                initialImageBinding.isVideo.hide()
-            } else if (image.mediaType == 3) {
-                initialImageBinding.isVideo.show()
-            }
             initialImageBinding.selection.visibility =
                 if (image.selected) View.VISIBLE else View.GONE
         }
@@ -130,7 +125,6 @@ class InstantImageAdapter(context: Context) :
 
         init {
             itemView.setOnClickListener(this)
-            itemView.setOnLongClickListener(this)
         }
     }
 

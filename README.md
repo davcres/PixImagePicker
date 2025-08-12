@@ -1,8 +1,8 @@
 ![Preview image](media/header.gif)
 
-# Pix (WhatsApp Style Image and Video Picker)
+# Pix (WhatsApp Style Camera)
 
-Pix is a WhatsApp image picker replica. with this you can integrate a image picker just like WhatsApp.
+Pix is a WhatsApp camera replica.
 
 [![Android Weekly](https://img.shields.io/badge/Featured%20in%20androidweekly.net-Issue%20%23476-blue.svg?style=flat-square)](https://androidweekly.net/issues/issue-476)
 [![Google Dev Library](https://img.shields.io/badge/Google%20Dev%20Library-PixImagePicker-brightgreen.svg?style=flat-square)](https://devlibrary.withgoogle.com/products/android/repos/akshay2211-PixImagePicker)
@@ -22,26 +22,18 @@ Pix is a WhatsApp image picker replica. with this you can integrate a image pick
 set configuration as
 ```kotlin
     val options = Options().apply{
-        ratio = Ratio.RATIO_AUTO                                    //Image/video capture ratio
+        ratio = Ratio.RATIO_AUTO                                    //Image capture ratio
         count = 1                                                   //Number of images to restrict selection count
-        spanCount = 4                                               //Number for columns in grid
         path = "Pix/Camera"                                         //Custom Path For media Storage
         isFrontFacing = false                                       //Front Facing camera on start
-        videoDurationLimitInSeconds = 10                            //Duration for video recording
-        mode = Mode.All                                             //Option to select only pictures or videos or both
         flash = Flash.Auto                                          //Option to select flash type
         preSelectedUrls = ArrayList<Uri>()                          //Pre selected Image Urls
-        videoOptions : VideoOptions                                 //Video configurations
     }
 
 ```
 Ratio can be
 ```kotlin
   RATIO_4_3, RATIO_16_9, RATIO_AUTO
-```
-Mode to to select the media type can be as
-```kotlin
-  All, Picture, Video
 ```
 Then pass this config to the pix fragment either via
 ```kotlin
@@ -84,7 +76,6 @@ For detailed usage kindly refer to the below samples
 include these items in colors.xml with custom color codes
 ```xml
 <resources>
-    <color name="video_counter_color_pix">#E53935</color>
     <color name="primary_color_pix">#075e54</color>
     <color name="primary_light_color_pix">#80075e54</color>
     <color name="surface_color_pix">#ffffff</color>

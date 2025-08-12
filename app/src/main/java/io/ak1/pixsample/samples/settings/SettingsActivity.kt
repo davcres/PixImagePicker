@@ -34,9 +34,7 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey)
             val count: EditTextPreference? = findPreference("count")
-            val videoDuration: EditTextPreference? = findPreference("videoDuration")
             count?.setOnBindEditTextListener(editTextPreference)
-            videoDuration?.setOnBindEditTextListener(editTextPreference)
         }
     }
 }

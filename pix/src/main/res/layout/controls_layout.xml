@@ -13,7 +13,7 @@
             android:layout_height="50dp"
             android:layout_gravity="center|bottom"
             android:layout_marginBottom="40dp"
-            android:background="@drawable/red_circle"
+            android:background="@drawable/white_circle"
             android:contentDescription="@string/click_button"
             android:visibility="gone" />
 
@@ -57,16 +57,6 @@
             android:contentDescription="@string/lens_facing_button"
             android:padding="11dp"
             android:src="@drawable/ic_photo_camera" />
-
-        <TextView
-            android:id="@+id/message_bottom"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|bottom"
-            android:layout_marginBottom="5dp"
-            android:text="@string/pix_bottom_message_with_video"
-            android:textColor="#fff"
-            android:textSize="12sp" />
 
     </FrameLayout>
 

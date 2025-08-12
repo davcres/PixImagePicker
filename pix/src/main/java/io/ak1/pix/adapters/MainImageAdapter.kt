@@ -46,11 +46,6 @@ internal class MainImageAdapter(context: Context, internal val spanCount: Int) :
     private val options: RequestOptions
     internal var sizeProvider: ListPreloader.PreloadSizeProvider<Img>
 
-    val listSize: Int
-        get() {
-            return itemList.size
-        }
-
     init {
         val size: Int = WIDTH / spanCount - MARGIN / 2
         layoutParams = FrameLayout.LayoutParams(size, size)
@@ -107,7 +102,6 @@ internal class MainImageAdapter(context: Context, internal val spanCount: Int) :
         if (holder is Holder) holder.bind(image)
         else if (holder is HeaderHolder) {
             holder.bind(image.headerDate)
-            //Log.e("header date", "${image.headerDate} ${image.mediaType}")
         }
     }
 
@@ -160,17 +154,11 @@ internal class MainImageAdapter(context: Context, internal val spanCount: Int) :
 
         fun bind(image: Img) {
             mainImageBinding.root.setOnClickListener(this)
-            mainImageBinding.root.setOnLongClickListener(this)
             mainImageBinding.preview.layoutParams = layoutParams
             glide.asBitmap()
                 .load(image.contentUrl)
                 .apply(options)
                 .into(mainImageBinding.preview)
-            if (image.mediaType == 1) {
-                mainImageBinding.isVideo.hide()
-            } else if (image.mediaType == 3) {
-                mainImageBinding.isVideo.show()
-            }
             mainImageBinding.selection.apply {
                 if (image.selected) show() else hide()
             }
@@ -201,13 +189,6 @@ internal class MainImageAdapter(context: Context, internal val spanCount: Int) :
     }
 
     override fun getPreloadRequestBuilder(image: Img): RequestBuilder<*> {
-        // Log.e("image", "getPreloadRequestBuilder " + image.url + "   " + image.mediaType)
-        return when (image.mediaType) {
-            1 -> glide.load(image.contentUrl).apply(options)
-            3 -> glide.asBitmap()
-                .load(image.contentUrl)
-                .apply(options)
-            else -> glide.load(image.contentUrl).apply(options)
-        }
+        return glide.load(image.contentUrl).apply(options)
     }
 }

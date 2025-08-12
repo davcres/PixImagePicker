@@ -17,8 +17,7 @@ import java.util.*
 data class Img(
     var headerDate: String = "",
     var contentUrl: Uri = Uri.EMPTY,
-    var scrollerDate: String = "",
-    var mediaType: Int = 1
+    var scrollerDate: String = ""
 ) : Parcelable {
     @IgnoredOnParcel
     var selected = false
@@ -35,23 +34,8 @@ class Options : Parcelable {
     var spanCount = 4
     var path = "Pix/Camera"
     var isFrontFacing = false
-    var mode = Mode.All
     var flash = Flash.Auto
     var preSelectedUrls = ArrayList<Uri>()
-    var videoOptions : VideoOptions = VideoOptions()
-}
-
-@Parcelize
-enum class Mode : Parcelable {
-    All, Picture, Video
-}
-@SuppressLint("ParcelCreator")
-@Parcelize
-class VideoOptions : Parcelable {
-    var videoBitrate : Int? = null
-    var audioBitrate : Int? = null
-    var videoFrameRate : Int? = null
-    var videoDurationLimitInSeconds = 10
 }
 
 @Parcelize

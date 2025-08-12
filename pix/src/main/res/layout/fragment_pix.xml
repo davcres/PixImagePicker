@@ -10,10 +10,7 @@
         app:scaleType="fitCenter" />
 
     <include
-        layout="@layout/video_counter_layout" />
-
-    <include
-        layout="@layout/grid_layout" />
+        layout="@layout/controls_layout" />
 
     <include
         layout="@layout/permissions_layout" />

@@ -1,33 +1,20 @@
 package io.ak1.pix.helpers
 
-import android.annotation.SuppressLint
-import android.content.ContentValues
 import android.net.Uri
-import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.util.Log
 import androidx.camera.core.*
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.FallbackStrategy
-import androidx.camera.video.MediaStoreOutputOptions
-import androidx.camera.video.Quality
-import androidx.camera.video.QualitySelector
-import androidx.camera.video.Recorder
-import androidx.camera.video.Recording
-import androidx.camera.video.VideoCapture
-import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import io.ak1.pix.models.Flash
-import io.ak1.pix.models.Mode
 import io.ak1.pix.models.Options
 import io.ak1.pix.models.Ratio
 import io.ak1.pix.utility.PixBindings
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.collections.ArrayList
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -42,11 +29,8 @@ class CameraXManager(
     private val requireActivity: FragmentActivity,
     private val options: Options,
 ) {
-    var recording: Recording? = null
-    private val executor = ContextCompat.getMainExecutor(requireActivity)
     private var lensFacing: Int = CameraSelector.LENS_FACING_BACK
     var imageCapture: ImageCapture? = null
-    var videoCapture: VideoCapture<Recorder>? = null
     private var useCases = ArrayList<UseCase>()
     private var preview: Preview? = null
     private var cameraProvider: ProcessCameraProvider? = null
@@ -108,66 +92,25 @@ class CameraXManager(
             .build()
         useCases.add(preview!!)
         // ImageCapture
-        when (options.mode) {
-            Mode.Picture -> {
-                imageCapture = ImageCapture.Builder().apply {
-                    setFlashMode(
-                        when (options.flash) {
-                            Flash.Auto -> ImageCapture.FLASH_MODE_AUTO
-                            Flash.Off -> ImageCapture.FLASH_MODE_OFF
-                            Flash.On -> ImageCapture.FLASH_MODE_ON
-                            else -> ImageCapture.FLASH_MODE_AUTO
-                        }
-                    )
+        imageCapture = ImageCapture.Builder().apply {
+            setFlashMode(
+                when (options.flash) {
+                    Flash.Auto -> ImageCapture.FLASH_MODE_AUTO
+                    Flash.Off -> ImageCapture.FLASH_MODE_OFF
+                    Flash.On -> ImageCapture.FLASH_MODE_ON
+                    else -> ImageCapture.FLASH_MODE_AUTO
                 }
-                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    // We request aspect ratio but no resolution to match preview config, but letting
-                    // CameraX optimize for whatever specific resolution best fits our use cases
-                    .setTargetAspectRatio(screenAspectRatio)
-                    // Set initial target rotation, we will have to call this again if rotation changes
-                    // during the lifecycle of this use case
-                    .setTargetRotation(rotation)
-                    .build()
-                useCases.add(imageCapture!!)
-            }
-            Mode.Video -> {
-                videoCapture = createVideoCaptureUseCase(
-                    screenAspectRatio,
-                    options.videoOptions.videoBitrate,
-                    options.videoOptions.audioBitrate,
-                    options.videoOptions.videoFrameRate
-                )
-                useCases.add(videoCapture!!)
-            }
-            else -> {
-                imageCapture = ImageCapture.Builder().apply {
-                    setFlashMode(
-                        when (options.flash) {
-                            Flash.Auto -> ImageCapture.FLASH_MODE_AUTO
-                            Flash.Off -> ImageCapture.FLASH_MODE_OFF
-                            Flash.On -> ImageCapture.FLASH_MODE_ON
-                            else -> ImageCapture.FLASH_MODE_AUTO
-                        }
-                    )
-                }
-                    .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    // We request aspect ratio but no resolution to match preview config, but letting
-                    // CameraX optimize for whatever specific resolution best fits our use cases
-                    .setTargetAspectRatio(screenAspectRatio)
-                    // Set initial target rotation, we will have to call this again if rotation changes
-                    // during the lifecycle of this use case
-                    .setTargetRotation(rotation)
-                    .build()
-                useCases.add(imageCapture!!)
-                videoCapture = createVideoCaptureUseCase(
-                    screenAspectRatio,
-                    options.videoOptions.videoBitrate,
-                    options.videoOptions.audioBitrate,
-                    options.videoOptions.videoFrameRate
-                )
-                useCases.add(videoCapture!!)
-            }
+            )
         }
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            // We request aspect ratio but no resolution to match preview config, but letting
+            // CameraX optimize for whatever specific resolution best fits our use cases
+            .setTargetAspectRatio(screenAspectRatio)
+            // Set initial target rotation, we will have to call this again if rotation changes
+            // during the lifecycle of this use case
+            .setTargetRotation(rotation)
+            .build()
+        useCases.add(imageCapture!!)
 
 
         // Must unbind the use-cases before rebinding them
@@ -195,30 +138,6 @@ class CameraXManager(
         }
     }
 
-
-
-    @SuppressLint("RestrictedApi")
-    private fun createVideoCaptureUseCase(
-        screenAspectRatio: Int, videoBitrate: Int?,
-        audioBitrate: Int?,
-        videoFrameRate: Int?
-    ): VideoCapture<Recorder> {
-
-        val qualitySelector = QualitySelector.fromOrderedList(
-            listOf(Quality.UHD, Quality.FHD, Quality.HD, Quality.SD),
-            FallbackStrategy.lowerQualityOrHigherThan(Quality.SD))
-
-        val recorder = Recorder.Builder()
-            .setExecutor(executor)
-            .setQualitySelector(qualitySelector)
-            .setAspectRatio(screenAspectRatio).apply {
-            videoBitrate?.let { this.setTargetVideoEncodingBitRate(it) }
-            }
-            .build()
-
-        val videoCapture = VideoCapture.withOutput(recorder)
-        return videoCapture
-    }
 
     fun takePhoto(callback: (Uri, String?) -> Unit) {
         // Get a stable reference of the modifiable image capture use case
@@ -258,42 +177,6 @@ class CameraXManager(
                     }
                 }
             })
-    }
-
-    @SuppressLint("RestrictedApi", "MissingPermission")
-    fun takeVideo(callback: (Uri, String?) -> Unit) {
-        // Create MediaStoreOutputOptions for our recorder
-        val name = "Pix-recording-" +
-            SimpleDateFormat(FILENAME_FORMAT, Locale.US)
-                    .format(System.currentTimeMillis()) + ".mp4"
-        val contentValues = ContentValues().apply {
-            put(MediaStore.Video.Media.DISPLAY_NAME, name)
-        }
-        val mediaStoreOutput = MediaStoreOutputOptions.Builder(requireActivity.contentResolver,
-            MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
-            .setContentValues(contentValues)
-            .build()
-
-if (videoCapture==null) return
-        recording = null
-         recording = videoCapture!!.output
-            .prepareRecording(requireActivity, mediaStoreOutput)
-            .withAudioEnabled()
-            .start(executor
-            ) {vre ->
-            when (vre) {
-                is VideoRecordEvent.Start -> {
-                    Log.d(TAG, "Recording started")
-                }
-                is VideoRecordEvent.Pause -> {
-                    Log.d(TAG, "Recording stopped")
-                }
-                is VideoRecordEvent.Resume -> {
-                }
-                is VideoRecordEvent.Finalize ->{
-                    callback(vre.outputResults.outputUri, null)
-                }
-            }}
     }
 
     private fun getOutputDirectory(): File {

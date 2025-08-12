@@ -53,21 +53,6 @@ class MainActivity : AppCompatActivity() {
                 "3" -> Flash.Off
                 else -> Flash.Auto
             }
-            mode = when (sp.getString("mode", "0")) {
-                "1" -> Mode.Picture
-                "2" -> Mode.Video
-                else -> Mode.All
-            }
-            videoOptions = VideoOptions().apply {
-                videoDurationLimitInSeconds = try {
-                    sp.getString("videoDuration", "30")?.toInt() ?: 30
-                } catch (e: Exception) {
-                    sp.apply {
-                        edit().putString("videoDuration", "30").commit()
-                    }
-                    30
-                }
-            }
             /**
              * allow to user can select 5 image first time.
              */
@@ -79,7 +64,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 5
             }
-            spanCount = sp.getString("spanCount", "4")?.toInt() ?: 4
         }
     }
 
