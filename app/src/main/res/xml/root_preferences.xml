@@ -27,21 +27,6 @@
             app:title="@string/ratio_title"
             app:useSimpleSummaryProvider="true" />
 
-        <EditTextPreference
-            android:defaultValue="5"
-            app:defaultValue="5"
-            app:key="count"
-            app:title="@string/count_title"
-            app:useSimpleSummaryProvider="true" />
-
-        <ListPreference
-            app:defaultValue="4"
-            app:entries="@array/span_values"
-            app:entryValues="@array/span_values"
-            app:key="spanCount"
-            app:title="@string/grid_span_title"
-            app:useSimpleSummaryProvider="true" />
-
         <SwitchPreferenceCompat
             app:defaultValue="false"
             app:key="frontFacing"

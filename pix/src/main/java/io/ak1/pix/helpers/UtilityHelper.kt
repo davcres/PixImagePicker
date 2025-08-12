@@ -12,12 +12,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMargins
 import androidx.fragment.app.FragmentActivity
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import io.ak1.pix.R
 
-import io.ak1.pix.adapters.MainImageAdapter
-import io.ak1.pix.utility.HeaderItemDecoration
 import io.ak1.pix.utility.IMAGE_VIDEO_URI
 import io.ak1.pix.utility.PixBindings
 import java.io.File
@@ -66,27 +62,6 @@ fun FragmentActivity.setUpMargins(binding: PixBindings) {
     binding.controlsLayout.controlsLayout.updateLayoutParams<ViewGroup.MarginLayoutParams> {
         updateMargins(0, 0, 0, height)
     }
-}
-
-internal fun RecyclerView.setupMainRecyclerView(
-    context: Context,
-    mainImageAdapter: MainImageAdapter,
-    onFastScrollListener: RecyclerView.OnScrollListener
-) {
-
-
-    (layoutManager as GridLayoutManager).apply {
-        spanCount = mainImageAdapter.spanCount
-        spanSizeLookup =
-            object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int) =
-                    if (mainImageAdapter.getItemViewType(position) == MainImageAdapter.HEADER) mainImageAdapter.spanCount else 1
-            }
-    }
-    adapter = mainImageAdapter
-    addOnScrollListener(onFastScrollListener)
-    addItemDecoration(HeaderItemDecoration(context, mainImageAdapter))
-    addOnScrollListener(context.preLoader(mainImageAdapter))
 }
 
 fun Context.toast(size: Int) {

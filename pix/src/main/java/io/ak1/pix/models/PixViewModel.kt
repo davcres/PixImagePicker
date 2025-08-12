@@ -1,9 +1,9 @@
 package io.ak1.pix.models
 
+import android.net.Uri
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import io.ak1.pix.interfaces.PixLifecycle
 
 /**
  * Created By Akshay Sharma on 17,June,2021
@@ -11,63 +11,20 @@ import io.ak1.pix.interfaces.PixLifecycle
  */
 
 
-internal class PixViewModel : ViewModel(), PixLifecycle {
+internal class PixViewModel : ViewModel() {
 
-    val longSelection: MutableLiveData<Boolean> = MutableLiveData(false)
-    val selectionList by lazy { MutableLiveData<MutableSet<Img>>(HashSet()) }
-    private val allImagesList by lazy { MutableLiveData(ModelList()) }
     val callResults by lazy { MutableLiveData<Event<MutableSet<Img>>>() }
-    val longSelectionValue: Boolean
-        get() {
-            return longSelection.value ?: false
-        }
-    val selectionListSize: Int
-        get() {
-            return selectionList.value?.size ?: 0
-        }
-    val imageList: LiveData<ModelList> = allImagesList
 
     private lateinit var options: Options
 
-
-    override fun onImageSelected(element: Img?, position: Int, callback: (Boolean) -> Boolean) {
-        if (longSelectionValue) {
-            selectionList.value?.apply {
-                if (contains(element)) {
-                    remove(element)
-                    callback(false)
-                } else if (callback(true)) {
-                    element!!.position = (position)
-                    add(element)
-                }
-            }
-            selectionList.postValue(selectionList.value)
+    fun returnObjects(uri: Uri? = null) {
+        val resultSet = if (uri == null) {
+            hashSetOf<Img>()
         } else {
-            element!!.position = position
-            selectionList.value?.add(element)
-            returnObjects()
+            hashSetOf(Img(contentUrl = uri))
         }
-
+        callResults.postValue(Event(resultSet))
     }
-
-    override fun onImageLongSelected(element: Img?, position: Int, callback: (Boolean) -> Boolean) {
-        if (options.count > 1) {
-            // Utility.Companion.vibe(this@Pix, 50)
-            longSelection.postValue(true)
-            selectionList.value?.apply {
-                if (contains(element)) {
-                    remove(element)
-                    callback(false)
-                } else if (callback(true)) {
-                    element!!.position = (position)
-                    add(element)
-                }
-            }
-            selectionList.postValue(selectionList.value)
-        }
-    }
-
-    fun returnObjects() = callResults.postValue(Event(selectionList.value ?: HashSet()))
 
     fun setOptions(options: Options) {
         this.options = options
@@ -90,9 +47,4 @@ open class Event<out T>(private val content: T) {
             content
         }
     }
-
-    /**
-     * Returns the content, even if it's already been handled.
-     */
-    fun peekContent(): T = content
 }

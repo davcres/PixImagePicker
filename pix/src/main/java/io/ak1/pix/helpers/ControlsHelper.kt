@@ -4,7 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
-import android.content.ClipData.newUri
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -17,9 +16,9 @@ import androidx.camera.core.ImageCapture
 import io.ak1.pix.R
 import io.ak1.pix.models.Flash
 import io.ak1.pix.models.Options
-import io.ak1.pix.models.PixViewModel
 import io.ak1.pix.utility.PixBindings
 import io.ak1.pix.utility.TAG
+import androidx.core.net.toUri
 
 /**
  * Created By Akshay Sharma on 17,June,2021
@@ -69,22 +68,18 @@ fun ViewGroup.setOnClickForFLash(options: Options, callback: (Options) -> Unit) 
 
 @SuppressLint("ClickableViewAccessibility,RestrictedApi")
 internal fun PixBindings.setupClickControls(
-    model: PixViewModel,
     cameraXManager: CameraXManager?,
     options: Options,
-    callback: (Int, Uri) -> Unit
+    callback: (Uri) -> Unit
 ) {
     controlsLayout.primaryClickButton.apply {
         setOnClickListener {
-            if (options.count <= model.selectionListSize) {
-                return@setOnClickListener
-            }
             cameraXManager?.takePhoto { uri, exc ->
                 if (exc == null) {
-                    val newUri = Uri.parse(uri.toString())
-                    callback(3, newUri)
+                    val newUri = uri.toString().toUri()
+                    callback(newUri)
                 } else {
-                    Log.e(TAG, "$exc")
+                    Log.e(TAG, exc)
                 }
             }
             isEnabled = false
@@ -149,11 +144,4 @@ internal fun PixBindings.setupClickControls(
         options.isFrontFacing = !options.isFrontFacing
         cameraXManager?.bindCameraUseCases(this)
     }
-}
-
-fun PixBindings.longSelectionStatus(
-    enabled: Boolean
-) {
-    val colorPrimaryDark = fragmentPix.root.context.color(R.color.primary_color_pix)
-    val colorSurface = fragmentPix.root.context.color(R.color.surface_color_pix)
 }

@@ -53,17 +53,6 @@ class MainActivity : AppCompatActivity() {
                 "3" -> Flash.Off
                 else -> Flash.Auto
             }
-            /**
-             * allow to user can select 5 image first time.
-             */
-            count = try {
-                sp.getString("count", "5")?.toInt() ?: 5
-            } catch (e: Exception) {
-                sp.apply {
-                    edit().putString("count", "5").commit()
-                }
-                5
-            }
         }
     }
 

@@ -23,7 +23,6 @@ set configuration as
 ```kotlin
     val options = Options().apply{
         ratio = Ratio.RATIO_AUTO                                    //Image capture ratio
-        count = 1                                                   //Number of images to restrict selection count
         path = "Pix/Camera"                                         //Custom Path For media Storage
         isFrontFacing = false                                       //Front Facing camera on start
         flash = Flash.Auto                                          //Option to select flash type
@@ -84,9 +83,6 @@ include these items in colors.xml with custom color codes
 ```
 
 ## Thanks to
-  - [Glide]
-  - [FastScroll]
-  - [Header-decor]
   - [CameraX]
   - [Coroutines]
 
@@ -137,8 +133,5 @@ This project was created by [Akshay Sharma](https://akshay2211.github.io/).
 
 > I love using my work and I'm available for contract work. Freelancing helps to maintain and keep [my open source projects](https://github.com/akshay2211/) up to date!
 
-[Glide]: <https://github.com/bumptech/glide>
-[FastScroll]: <https://github.com/L4Digital/FastScroll>
-[Header-decor]: <https://github.com/edubarr/header-decor>
 [CameraX]: <https://developer.android.com/training/camerax>
 [Coroutines]: <https://developer.android.com/kotlin/coroutines>

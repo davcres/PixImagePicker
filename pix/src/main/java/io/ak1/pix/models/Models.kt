@@ -3,7 +3,6 @@ package io.ak1.pix.models
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.Parcelable
-import kotlinx.parcelize.IgnoredOnParcel
 
 import kotlinx.parcelize.Parcelize
 import java.util.*
@@ -18,20 +17,12 @@ data class Img(
     var headerDate: String = "",
     var contentUrl: Uri = Uri.EMPTY,
     var scrollerDate: String = ""
-) : Parcelable {
-    @IgnoredOnParcel
-    var selected = false
-
-    @IgnoredOnParcel
-    var position = 0
-}
+) : Parcelable
 
 @SuppressLint("ParcelCreator")
 @Parcelize
 class Options : Parcelable {
     var ratio = Ratio.RATIO_AUTO
-    var count = 1
-    var spanCount = 4
     var path = "Pix/Camera"
     var isFrontFacing = false
     var flash = Flash.Auto
@@ -47,8 +38,3 @@ enum class Flash : Parcelable {
 enum class Ratio : Parcelable {
     RATIO_4_3, RATIO_16_9, RATIO_AUTO
 }
-
-internal class ModelList(
-    var list: ArrayList<Img> = ArrayList(),
-    var selection: ArrayList<Img> = ArrayList()
-)

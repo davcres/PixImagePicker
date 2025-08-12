@@ -29,7 +29,6 @@ private val REQUIRED_PERMISSIONS_CAMERA =
 // TODO: 20/06/21 call onBackPressed() method if any permission is denied
 fun ActivityResultLauncher<Array<String>>.permissionsFilter(
     fragmentActivity: FragmentActivity,
-    options: Options,
     callback: () -> Unit
 ) {
     if (fragmentActivity.allPermissionsGranted()) {
